@@ -234,9 +234,9 @@ export default function Home() {
             </section>
 
             {/* Popular Courses Section */}
-            <section className="lg:max-w-7xl lg:mx-32 px-4 sm:px-6 lg:px-8">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
                 <div className="flex justify-between items-end mb-12">
-                    <div>
+                    <div className="text-center">
                         <h2 className="text-3xl font-bold text-gray-900 mb-2">Our Popular Courses</h2>
                         <p className="text-gray-600">Discover our comprehensive STEM and robotics programs</p>
                     </div>
@@ -301,7 +301,7 @@ export default function Home() {
                                                     <div className="flex flex-col">
                                                         <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Payment</span>
                                                         <span className={cn("text-xs font-bold", course.isFree ? "text-green-600" : "text-amber-600")}>
-                                                            {course.isFree ? 'Free Access' : 'Paid Course'}
+                                                            {course.requiresActivationKey ? 'Require Activation Key' : course.isFree ? 'Free Access' : 'Paid Course'}
                                                         </span>
                                                     </div>
                                                 </div>

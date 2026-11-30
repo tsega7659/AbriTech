@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, Filter, BookOpen, Clock, ChevronRight, Star, ArrowRight, CheckCircle2, Cpu, Code, Globe, Boxes, Laptop, Users, Shield, QrCode } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { FaPeopleGroup, FaUsers } from "react-icons/fa6";
 import Loading from "../components/Loading";
 import PaymentOverlay from "../components/PaymentOverlay";
@@ -33,14 +33,12 @@ export default function Courses() {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [selectedLevel, setSelectedLevel] = useState("All");
-    const [filteredCourses, setFilteredCourses] = useState([]);
     const [enrolling, setEnrolling] = useState(null);
     const [enrollOverlayMessage, setEnrollOverlayMessage] = useState('Please wait…');
     const [enrollSuccess, setEnrollSuccess] = useState(false);
     const [feedbackModal, setFeedbackModal] = useState({ isOpen: false, title: '', message: '', type: 'success' });
     const [paymentModal, setPaymentModal] = useState({ isOpen: false, courseId: null });
     const [kitModalOpen, setKitModalOpen] = useState(false);
-    const [kitModalCourse, setKitModalCourse] = useState(null);
     const [visibleCount, setVisibleCount] = useState(6);
 
     const showFeedback = useCallback((title, message, type = 'success') => {
@@ -51,25 +49,26 @@ export default function Courses() {
         setFeedbackModal(prev => ({ ...prev, isOpen: false }));
     }, []);
 
-    useEffect(() => {
+    const filteredCourses = useMemo(() => {
         const list = Array.isArray(allCoursesData) ? allCoursesData : [];
         const q = (searchTerm || '').toLowerCase();
-        let filtered = list.filter((course) => {
+        return list.filter((course) => {
             if (!course || course.id == null) return false;
             const name = (course.name ?? '').toLowerCase();
             const desc = (course.description ?? '').toLowerCase();
             const matchesSearch = name.includes(q) || desc.includes(q);
             const matchesCategory = selectedCategory === "All" || course.category === selectedCategory;
 
-            let normalizedCourseLevel = course.level;
-            if (normalizedCourseLevel === 'advanced') normalizedCourseLevel = 'All Levels';
-            normalizedCourseLevel = normalizedCourseLevel?.charAt(0).toUpperCase() + normalizedCourseLevel?.slice(1);
+            const normalizedCourseLevel = course.level === 'advanced'
+                ? 'All Levels'
+                : course.level
+                    ? course.level.charAt(0).toUpperCase() + course.level.slice(1)
+                    : '';
 
             const matchesLevel = selectedLevel === "All" || normalizedCourseLevel === selectedLevel;
 
             return matchesSearch && matchesCategory && matchesLevel;
         });
-        setFilteredCourses(filtered);
     }, [searchTerm, selectedCategory, selectedLevel, allCoursesData]);
 
     const handleEnroll = async (course) => {
@@ -80,7 +79,6 @@ export default function Courses() {
 
         // Course requires a physical activation key — show the kit key modal
         if (course.requiresActivationKey) {
-            setKitModalCourse(course);
             setKitModalOpen(true);
             return;
         }
@@ -117,7 +115,7 @@ export default function Courses() {
             try {
                 const response = await apiClient.post('/payments/chapa/initialize', { courseId: course.id });
                 if (response.data.success && response.data.checkoutUrl) {
-                    window.location.href = response.data.checkoutUrl;
+                    window.location.assign(response.data.checkoutUrl);
                 } else {
                     showFeedback("Payment Initialization Failed", "Could not get checkout URL from Chapa", "error");
                     setEnrolling(null);
@@ -151,21 +149,21 @@ export default function Courses() {
             <section className="bg-gray-50 py-16 relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] bg-[size:20px_20px] opacity-30"></div>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-                    <motion.h1
+                    <Motion.h1
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="text-3xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight px-2"
                     >
                         Explore Our <span className="text-primary">STEM Universe</span>
-                    </motion.h1>
-                    <motion.p
+                    </Motion.h1>
+                    <Motion.p
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
                         className="text-base md:text-lg text-gray-500 max-w-2xl mx-auto font-medium px-4"
                     >
                         Comprehensive curriculum covering robotics, mechatronics, programming, and the Internet of Things suitable for all ages.
-                    </motion.p>
+                    </Motion.p>
 
                     <div className="flex justify-center mt-6">
                         <button
@@ -234,14 +232,14 @@ export default function Courses() {
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                 <AnimatePresence mode="wait">
                     {filteredCourses.length > 0 ? (
-                        <motion.div
+                        <Motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                         >
                             {filteredCourses.slice(0, visibleCount).map((course) => (
-                                <motion.div
+                                <Motion.div
                                     layout
                                     key={course.id}
                                     className="group bg-white rounded-3xl border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 hover:-translate-y-2 flex flex-col h-full"
@@ -330,7 +328,7 @@ export default function Courses() {
                                                         <p className={cn(
                                                             "text-xs font-bold",
                                                             course.isFree ? "text-green-600" : "text-amber-600" 
-                                                        )}>{course.isFree ? 'Free Access' : 'Paid Course'|| course.requiresActivationKey? 'Require Activation Key': 'Paid Course'}</p>
+                                                        )}>{course.requiresActivationKey ? 'Require Activation Key' : course.isFree ? 'Free Access' : 'Paid Course'}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -406,11 +404,11 @@ export default function Courses() {
                                             )}
                                         </div>
                                     </div>
-                                </motion.div>
+                                </Motion.div>
                             ))}
-                        </motion.div>
+                        </Motion.div>
                     ) : (
-                        <motion.div
+                        <Motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             className="text-center py-40 bg-gray-50 rounded-[3rem] border border-dashed border-gray-200"
@@ -426,7 +424,7 @@ export default function Courses() {
                             >
                                 Clear all filters
                             </button>
-                        </motion.div>
+                        </Motion.div>
                     )}
                 </AnimatePresence>
                 {filteredCourses.length > 6 && (
@@ -475,8 +473,8 @@ export default function Courses() {
 
             <ActivationKeyModal
                 isOpen={kitModalOpen}
-                onClose={() => { setKitModalOpen(false); setKitModalCourse(null); }}
-                onSuccess={() => { setKitModalOpen(false); setKitModalCourse(null); }}
+                onClose={() => setKitModalOpen(false)}
+                onSuccess={() => setKitModalOpen(false)}
             />
 
             {/* School Partnership CTA */}
