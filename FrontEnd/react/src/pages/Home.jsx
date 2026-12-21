@@ -259,7 +259,7 @@ export default function Home() {
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                         />
                                         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                                            <span className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest text-[#00B4D8] shadow-sm border border-gray-100">
+                                            <span className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest text-[#00B4D8] shadow-sm border border-gray-100">
                                                 {course.category || 'Course'}
                                             </span>
                                         </div>
@@ -269,7 +269,7 @@ export default function Home() {
                                         <h3 className="text-xl font-black text-gray-900 mb-2 group-hover:text-primary transition-colors leading-tight">
                                             {course.name}
                                         </h3>
-                                        <p className="text-gray-400 text-[11px] leading-relaxed mb-3 line-clamp-2">
+                                        <p className="text-gray-400 text-xs leading-relaxed mb-3 line-clamp-2">
                                             {course.description}
                                         </p>
 
@@ -278,29 +278,29 @@ export default function Home() {
                                                 <div className="flex gap-2.5 items-start">
                                                     <Clock className="w-4 h-4 text-gray-600 mt-0.5" />
                                                     <div className="flex flex-col">
-                                                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Duration</span>
-                                                        <span className="text-xs font-bold text-gray-900">{course.duration || 'Self-Paced'}</span>
+                                                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Duration</span>
+                                                        <span className="text-sm font-bold text-gray-900">{course.duration || 'Self-Paced'}</span>
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-2.5 items-start">
                                                     <FaPeopleGroup className="w-4 h-4 text-[#FDB813] mt-0.5" />
                                                     <div className="flex flex-col">
-                                                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Enrolled</span>
-                                                        <span className="text-xs font-bold text-gray-900">{course.enrolledStudents || 0}</span>
+                                                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Enrolled</span>
+                                                        <span className="text-sm font-bold text-gray-900">{course.enrolledStudents || 0}</span>
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-2.5 items-start">
                                                     <BookOpen className="w-4 h-4 text-purple-500 mt-0.5" />
                                                     <div className="flex flex-col">
-                                                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Lessons</span>
-                                                        <span className="text-xs font-bold text-gray-900">{course.lessonCount || 0} Modules</span>
+                                                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Lessons</span>
+                                                        <span className="text-sm font-bold text-gray-900">{course.lessonCount || 0} Modules</span>
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-2.5 items-start">
                                                     <ShieldAlert className={cn("w-4 h-4 mt-0.5", course.isFree ? "text-green-500" : "text-amber-500")} />
                                                     <div className="flex flex-col">
-                                                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Payment</span>
-                                                        <span className={cn("text-xs font-bold", course.isFree ? "text-green-600" : "text-amber-600")}>
+                                                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Payment</span>
+                                                        <span className={cn("text-sm font-bold", course.isFree ? "text-green-600" : "text-amber-600")}>
                                                             {course.requiresActivationKey ? 'Require Activation Key' : course.isFree ? 'Free Access' : 'Paid Course'}
                                                         </span>
                                                     </div>
@@ -308,10 +308,12 @@ export default function Home() {
                                             </div>
 
                                             <div>
-                                                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2">
+                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">
                                                     Level: <span className="text-gray-900">{course.level === 'advanced' ? 'All Levels' : (course.level?.toUpperCase() || 'BEGINNER')}</span>
                                                 </p>
-                                                {course.isFree ? (
+                                                {course.requiresActivationKey ? (
+                                                    <span className="text-base font-black text-amber-600">Require Activation Key</span>
+                                                ) : course.isFree ? (
                                                     <div className="flex flex-col items-start gap-1">
                                                         <span className="text-lg font-black text-green-600">Free Course</span>
                                                     </div>
@@ -328,11 +330,11 @@ export default function Home() {
                                                             )}
                                                         </div>
                                                         {course.hasDiscount && (
-                                                            <span className="text-[10px] bg-red-50 text-red-600 px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-red-100 shadow-sm animate-pulse">
+                                                            <span className="text-[11px] bg-red-50 text-red-600 px-2.5 py-1 rounded-lg font-black uppercase tracking-wider border border-red-100 shadow-sm animate-pulse">
                                                                 Hurry! {Math.round(((course.price - course.discountPrice) / course.price) * 100)}% OFF
                                                             </span>
                                                         )}
-                                                        <span className="text-[9px] bg-amber-50 text-amber-600 px-2 py-0.5 rounded font-black uppercase tracking-widest">Free Preview Inc.</span>
+                                                        <span className="text-[10px] bg-amber-50 text-amber-600 px-2 py-0.5 rounded font-black uppercase tracking-widest">Free Preview Inc.</span>
                                                     </div>
                                                 )}
                                             </div>
